@@ -360,6 +360,55 @@ addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,a.p,.tab')
  w.className='ux-rip';w.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${cs.borderRadius};color:${cs.color}`;d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;w.append(d);document.body.append(w);setTimeout(()=>w.remove(),460)},{passive:true});
 })();
 </script>
+<!-- Tema premium: somente aparência -->
+<style>
+:root{--bg:#e9eff8;--bd:#d8e2f0;--mut:#5c6a83;--sh:0 1px 2px rgba(19,42,84,.05),0 8px 24px -14px rgba(19,42,84,.22);--shh:0 16px 32px -16px rgba(19,42,84,.32)}
+body{background:radial-gradient(900px 420px at 88% -6%,#d6e4ff,transparent 70%),radial-gradient(700px 500px at 10% 105%,#dcf1ea,transparent 70%),var(--bg);background-attachment:fixed}
+main{max-width:1320px;padding-inline:clamp(14px,2.4vw,36px)}
+.card{border-color:var(--bd);background:linear-gradient(180deg,#fff,#fbfcff)}
+input,select{background:#fff}
+th{background:#eef3fb}
+body.hn #nav{background:linear-gradient(180deg,#f8faff,#dfe8f6);border-color:#cdd9ec;box-shadow:6px 0 24px -18px rgba(19,42,84,.35)}
+#nav a.on{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 8px 18px -8px rgba(29,78,216,.65)}
+#nav a.on .ni{background:rgba(255,255,255,.18);color:#fff}
+#nav a.prof{background:#ffffffb3;border-color:#cdd9ec}
+/* destaque: patrimônio + evolução num único painel */
+.hrow{gap:0!important;border-radius:26px;overflow:hidden;box-shadow:0 22px 44px -24px rgba(23,59,140,.55);margin-bottom:22px;background:#fff}
+.hrow>*{margin:0!important;border-radius:0!important;box-shadow:none!important}
+.hero{background:radial-gradient(420px 300px at 105% 110%,rgba(56,189,248,.55),transparent 70%),radial-gradient(300px 220px at 90% -20%,rgba(16,185,129,.28),transparent 70%),linear-gradient(135deg,#102a6b,#1d4ed8 70%,#2563eb)!important}
+.hv{font-size:clamp(34px,4.4vw,56px)!important;letter-spacing:-.035em}
+.hn2{display:inline-block;width:fit-content;align-self:flex-start;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2)}
+.card.hs{border:0;background:linear-gradient(160deg,#fff,#e8f7f1)}
+.hy{font-size:26px!important}
+.sp{min-height:110px}@media(min-width:1101px){.hrow{grid-template-columns:1.15fr 1fr!important}}
+/* indicadores do painel */
+.grid:has(+.note){grid-template-columns:repeat(3,1fr)}
+.kp{position:relative;overflow:hidden}
+.kp .k{text-transform:uppercase;letter-spacing:.06em;font-size:11.5px}
+.kp .v{font-size:clamp(20px,2.3vw,29px)}
+.kp.s-bl .ic{background:#e3edff}.kp.s-gn .ic{background:#d6f3e6}
+.grid:has(+.note)>.kp{border-top:3px solid var(--sc)}
+.grid:has(+.note)>.kp:nth-child(3){background:linear-gradient(135deg,#1e40af,#2563eb);border-color:#1e40af;color:#fff}
+.kp:nth-child(3):is(.grid:has(+.note)>*) :is(.k,.sb,.v){color:#fff}
+.kp:nth-child(3):is(.grid:has(+.note)>*) .ic{background:rgba(255,255,255,.18);color:#fff}
+.grid:has(+.note)>.kp:nth-child(5){background:linear-gradient(135deg,#e2f7ee,#c9eddd);border-color:#a9dcc6;border-top-color:#059669}
+.grid:has(+.note)>.kp:nth-child(6){background:#fffaf0}
+.card.dia{background:linear-gradient(135deg,#f3f7ff,#e6f0ff);border-color:#c9daf8}
+/* gráficos */
+.row>.card{background:linear-gradient(180deg,#fff 0,#f1f6ff);padding-top:20px}
+.row>.card>.k,.duo>.card>.k{color:var(--tx);font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.row>.card>.k::before,.duo>.card>.k::before{content:"";width:4px;height:16px;border-radius:4px;background:var(--ac)}
+.row .cv{height:320px;padding:8px;border-radius:14px;background:#fff;border:1px solid #e3ebf7}
+.duo>.card:nth-child(2){background:linear-gradient(160deg,#fff,#eaf8f2)}
+.dica{background:linear-gradient(120deg,#fffaf0,#fff)}
+.tabs .tab:not(.on){background:#ffffffb8}
+@media(min-width:721px){.kp{flex-direction:row;align-items:center;gap:14px}.hrow>.hero{padding:32px}}
+@media(min-width:721px) and (max-width:1000px){.grid:has(+.note){grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
+@media(max-width:720px){.grid:has(+.note){grid-template-columns:repeat(2,1fr)}.row .cv{height:250px!important}.hrow{border-radius:20px}}
+</style>
+<script>
+if(window.Chart){Chart.defaults.elements.bar.borderRadius=7;Chart.register({id:'premium',beforeUpdate(c){if(c.canvas.id!=='c1')return;const d=c.data.datasets[1];if(!d)return;const g=c.ctx.createLinearGradient(0,0,0,320);g.addColorStop(0,'rgba(37,99,235,.24)');g.addColorStop(1,'rgba(37,99,235,0)');d.fill='origin';d.backgroundColor=g;d.borderWidth=3}})}
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
