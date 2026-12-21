@@ -306,6 +306,60 @@ body.dsc .dpi b{filter:blur(7px)}
 <div class="err" id="msg"></div>
 <div id="app"><div class="card">Carregando…</div></div>
 </main>
+<!-- Camada visual: animações e microinterações (não altera a lógica do app) -->
+<style>
+:root{--e:cubic-bezier(.22,.8,.3,1)}
+html button,html .p,html .tab{transition:color .18s,background-color .18s,border-color .18s,box-shadow .2s,opacity .18s,transform .18s var(--e),scale .15s var(--e)}
+button:active:not(:disabled),.p:active,.tab:active,#nav a:active{scale:.96}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button .ico,.p .ico{transition:rotate .2s var(--e),scale .2s var(--e)}
+button:hover .ico,.p:hover .ico{scale:1.12}
+[data-fo][aria-expanded=true] .ico{animation:ux-spin .25s var(--e)}
+.ux-in>*,.ux-in .grid>*{animation:ux-up .28s var(--e) backwards}
+.ux-in>:nth-child(2),.ux-in .grid>:nth-child(2){animation-delay:40ms}
+.ux-in>:nth-child(3),.ux-in .grid>:nth-child(3){animation-delay:80ms}
+.ux-in>:nth-child(n+4),.ux-in .grid>:nth-child(n+4){animation-delay:120ms}
+.ux-in .bar>i{animation:ux-grow .6s var(--e) backwards}
+.ux-in .mc.on,.ux-in .cq.on .be{animation:ux-pop .3s var(--e) backwards}
+.ux-go #nav a.on .ni,.ux-go .tab.on{animation:ux-pop .3s var(--e)}
+.ux-open{animation:ux-down .22s var(--e)}
+.ux-new{animation:ux-flash 1.2s ease-out}
+.err:not(:empty){animation:ux-shake .3s ease-in-out}
+.bar>i[style*="width:100%"]{animation:ux-done .9s ease-in-out .5s}
+input[type=checkbox]:checked{animation:ux-pop .2s var(--e)}
+.ux-skel{color:transparent!important;min-height:140px;background:linear-gradient(100deg,var(--card) 30%,var(--bd) 50%,var(--card) 70%) 0 0/300% 100%;animation:ux-sk 1.2s linear infinite}
+.ux-rip{position:fixed;overflow:hidden;pointer-events:none;z-index:99}
+.ux-rip i{position:absolute;border-radius:50%;background:currentColor;opacity:.18;animation:ux-rip .45s ease-out forwards}
+@keyframes ux-up{from{opacity:0;translate:0 10px}}
+@keyframes ux-down{from{opacity:0;translate:0 -8px}}
+@keyframes ux-grow{from{width:0}}
+@keyframes ux-pop{50%{scale:1.12}}
+@keyframes ux-spin{from{rotate:-90deg}}
+@keyframes ux-flash{from{background-color:var(--ac-s)}}
+@keyframes ux-shake{25%{translate:-5px}75%{translate:5px}}
+@keyframes ux-done{50%{filter:brightness(1.3);box-shadow:0 0 12px var(--gr)}}
+@keyframes ux-sk{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes ux-rip{from{scale:0}to{scale:1;opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ux-rip{display:none}}
+</style>
+<script>
+(()=>{const app=document.getElementById('app'),H=document.documentElement,calm=matchMedia('(prefers-reduced-motion: reduce)');
+const first=app.firstElementChild;if(first&&/Carregando/.test(first.textContent))first.classList.add('ux-skel');
+let page=null,forms=new Set(),rows=null,timer;const vals=new Map();
+const money=/^(\+?)R\$\s([\d.]+,\d\d)$/;
+function count(el,from,to,sign){const final=el.textContent,t0=performance.now(),step=t=>{if(!el.isConnected)return;const p=Math.min(1,(t-t0)/500),v=from+(to-from)*(1-Math.pow(1-p,3));el.textContent=p<1?sign+v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):final;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+new MutationObserver(()=>{
+ const key=location.hash+'|'+(app.querySelector('.tab.on')?.dataset.t||''),changed=key!==page;page=key;
+ if(changed){vals.clear();rows=null;clearTimeout(timer);app.classList.add('ux-in');H.classList.add('ux-go');timer=setTimeout(()=>{app.classList.remove('ux-in');H.classList.remove('ux-go')},600)}
+ const now=new Set();app.querySelectorAll('form').forEach(f=>{const id=f.id||f.className;now.add(id);if(!changed&&!forms.has(id))(f.closest('.card')||f).classList.add('ux-open')});forms=now;
+ const ids=new Set();app.querySelectorAll('[data-d]').forEach(b=>{ids.add(b.dataset.d);if(rows&&!rows.has(b.dataset.d))b.closest('tr')?.classList.add('ux-new')});rows=ids;
+ app.querySelectorAll('.card .v,.hv,.rsm b').forEach((el,i)=>{const m=el.childElementCount?null:el.textContent.trim().match(money);if(!m)return;const to=Number(m[2].replace(/\./g,'').replace(',','.')),old=vals.get(i);vals.set(i,to);if(!calm.matches&&old!==to)count(el,old??0,to,m[1])});
+}).observe(app,{childList:true});
+addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,a.p,.tab');if(!b||b.disabled||calm.matches)return;const r=b.getBoundingClientRect(),w=document.createElement('span'),d=document.createElement('i'),s=Math.max(r.width,r.height)*2,cs=getComputedStyle(b);
+ w.className='ux-rip';w.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${cs.borderRadius};color:${cs.color}`;d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;w.append(d);document.body.append(w);setTimeout(()=>w.remove(),460)},{passive:true});
+})();
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
