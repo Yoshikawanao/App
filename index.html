@@ -385,7 +385,7 @@ body.hn #nav{background:linear-gradient(180deg,#f8faff,#dfe8f6);border-color:#cd
 .grid:has(+.note){grid-template-columns:repeat(3,1fr)}
 .kp{position:relative;overflow:hidden}
 .kp .k{text-transform:uppercase;letter-spacing:.06em;font-size:11.5px}
-.kp .v{font-size:clamp(20px,2.3vw,29px)}
+.kp{container-type:inline-size}.kp .v{font-size:clamp(13px,11cqi,29px)!important}
 .kp.s-bl .ic{background:#e3edff}.kp.s-gn .ic{background:#d6f3e6}
 .grid:has(+.note)>.kp{border-top:3px solid var(--sc)}
 .grid:has(+.note)>.kp:nth-child(3){background:linear-gradient(135deg,#1e40af,#2563eb);border-color:#1e40af;color:#fff}
@@ -402,7 +402,7 @@ body.hn #nav{background:linear-gradient(180deg,#f8faff,#dfe8f6);border-color:#cd
 .duo>.card:nth-child(2){background:linear-gradient(160deg,#fff,#eaf8f2)}
 .dica{background:linear-gradient(120deg,#fffaf0,#fff)}
 .tabs .tab:not(.on){background:#ffffffb8}
-@media(min-width:721px){.kp{flex-direction:row;align-items:center;gap:14px}.hrow>.hero{padding:32px}}
+@media(min-width:721px){.hrow>.hero{padding:32px}}
 @media(min-width:721px) and (max-width:1000px){.grid:has(+.note){grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
 @media(max-width:720px){.grid:has(+.note){grid-template-columns:repeat(2,1fr)}.row .cv{height:250px!important}.hrow{border-radius:20px}}
 </style>
