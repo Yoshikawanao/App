@@ -1,0 +1,73 @@
+name: Atualizar Ibovespa
+on:
+  schedule:
+    - cron: "30 21 * * 1-5"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/ibov.yml"
+permissions:
+  contents: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buscar cotações do Ibovespa
+        run: |
+          python3 - <<'PY'
+          import csv, datetime, io, json, os, time, urllib.request
+
+          ARQ = "ibov.json"
+          UA = {"User-Agent": "Mozilla/5.0 (compatible; ibov-updater)"}
+
+          def get(url):
+              return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read().decode("utf-8")
+
+          def yahoo():
+              j = json.loads(get("https://query1.finance.yahoo.com/v8/finance/chart/%5EBVSP?range=10y&interval=1d"))
+              r = j["chart"]["result"][0]
+              off = r["meta"].get("gmtoffset", -10800)
+              out = {}
+              for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]):
+                  if c:
+                      out[datetime.datetime.utcfromtimestamp(t + off).strftime("%Y-%m-%d")] = round(c, 2)
+              return out
+
+          def stooq():
+              rows = csv.DictReader(io.StringIO(get("https://stooq.com/q/d/l/?s=%5Ebvp&i=d")))
+              return {x["Date"]: round(float(x["Close"]), 2) for x in rows if x.get("Close")}
+
+          novo = {}
+          for fonte in (yahoo, stooq):
+              for _ in range(3):
+                  try:
+                      novo = fonte()
+                      break
+                  except Exception as e:
+                      print(fonte.__name__, "falhou:", e)
+                      time.sleep(5)
+              if len(novo) > 100:
+                  print("fonte usada:", fonte.__name__)
+                  break
+
+          if len(novo) <= 100:
+              raise SystemExit("Nenhuma fonte respondeu; arquivo mantido como estava.")
+
+          antigo = {}
+          if os.path.exists(ARQ):
+              try:
+                  antigo = json.load(open(ARQ)).get("d", {})
+              except Exception:
+                  pass
+          antigo.update(novo)
+          d = dict(sorted(antigo.items()))
+          json.dump({"u": max(d), "d": d}, open(ARQ, "w"), separators=(",", ":"))
+          print("ok:", len(d), "dias, ultimo", max(d))
+          PY
+      - name: Salvar se mudou
+        run: |
+          git config user.name "ibov-bot"
+          git config user.email "ibov-bot@users.noreply.github.com"
+          git add ibov.json
+          git diff --cached --quiet || (git commit -m "Atualiza Ibovespa" && git push)
